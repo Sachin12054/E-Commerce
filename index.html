@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - HoodieStore</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #6d28d9;
+            --secondary: #06b6d4;
+            --admin-primary: #f59e0b;
+            --admin-secondary: #dc2626;
+            --success: #10b981;
+            --dark: #0f172a;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            top: -200px;
+            left: -200px;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            bottom: -250px;
+            right: -250px;
+            animation-delay: 5s;
+        }
+
+        .shape-3 {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, var(--primary), #a78bfa);
+            top: 50%;
+            right: -150px;
+            animation-delay: 10s;
+        }
+
+        .shape-4 {
+            width: 350px;
+            height: 350px;
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            bottom: 20%;
+            left: -175px;
+            animation-delay: 15s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(30px, -30px) rotate(90deg);
+            }
+            50% {
+                transform: translate(-20px, 20px) rotate(180deg);
+            }
+            75% {
+                transform: translate(20px, 30px) rotate(270deg);
+            }
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            padding: 10px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Brand Header - Compact */
+        .brand-header {
+            text-align: center;
+            margin-bottom: 15px;
+            animation: fadeDown 0.6s ease;
+        }
+
+        .logo-circle {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+        }
+
+        .logo-circle i {
+            font-size: 24px;
+            color: white;
+        }
+
+        .brand-title {
+            font-size: 22px;
+            margin-bottom: 2px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Login Card - Compact */
+        .login-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            position: relative;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tab-btn i {
+            font-size: 15px;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .tab-btn.active i {
+            animation: iconBounce 0.6s ease;
+        }
+
+        @keyframes iconBounce {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+            }
+            25% {
+                transform: scale(1.3) rotate(-10deg);
+            }
+            50% {
+                transform: scale(1.1) rotate(10deg);
+            }
+            75% {
+                transform: scale(1.2) rotate(-5deg);
+            }
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--text);
+            transform: translateY(-2px);
+        }
+
+        .tab-indicator {
+            position: absolute;
+            height: calc(100% - 8px);
+            width: calc(50% - 8px);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            top: 4px;
+            left: 4px;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+        }
+
+        .tab-indicator.admin {
+            left: calc(50% + 4px);
+            background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .tab-btn.active {
+            color: white;
+        }
+
+        /* Tab Content */
+        .tab-content-wrapper {
+            position: relative;
+            overflow: hidden;
+            min-height: 230px;
+        }
+
+        .tab-content {
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transform: translateX(50px);
+            pointer-events: none;
+            display: none;
+        }
+
+        .tab-content.active {
+            position: relative;
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            display: block;
+        }
+
+        .tab-content.slide-out-left {
+            animation: slideOutLeft 0.4s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+        }
+
+        .tab-content.slide-out-right {
+            animation: slideOutRight 0.4s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+        }
+
+        .tab-content.slide-in-left {
+            animation: slideInLeft 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        .tab-content.slide-in-right {
+            animation: slideInRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        @keyframes slideOutLeft {
+            from {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-60px) scale(0.95);
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(60px) scale(0.95);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-60px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(60px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        /* Form Elements - Compact */
+        .form-group {
+            margin-bottom: 6px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 15px;
+            z-index: 1;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 11px 12px 11px 40px;
+            background: rgba(15, 23, 42, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 13px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(15, 23, 42, 0.7);
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-input:focus + .toggle-password {
+            color: var(--primary);
+        }
+
+        .input-wrapper:has(.form-input:focus) .input-icon {
+            color: var(--primary);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        #adminTab .form-input:focus {
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+        }
+
+        #adminTab .input-wrapper:has(.form-input:focus) .input-icon {
+            color: var(--admin-primary);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 5px;
+            z-index: 1;
+            transition: all 0.3s;
+        }
+
+        .toggle-password:hover {
+            color: var(--primary);
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            margin-top: 2px;
+            font-size: 12px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .remember-me input {
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 11px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .submit-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(124, 58, 237, 0.5);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .submit-btn span,
+        .submit-btn i {
+            position: relative;
+            z-index: 1;
+        }
+
+        .submit-btn i {
+            transition: transform 0.3s ease;
+        }
+
+        .submit-btn:hover i {
+            transform: translateX(5px);
+        }
+
+        .submit-btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .submit-btn.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .submit-btn.admin-btn {
+            background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        }
+
+        .submit-btn.admin-btn:hover {
+            box-shadow: 0 15px 40px rgba(245, 158, 11, 0.5);
+        }
+
+        .or-divider {
+            text-align: center;
+            margin: 8px 0 6px 0;
+            position: relative;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 42%;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .or-divider::before { left: 0; }
+        .or-divider::after { right: 0; }
+
+        .guest-btn {
+            width: 100%;
+            padding: 9px;
+            background: transparent;
+            color: var(--text);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 0;
+        }
+
+        .guest-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .guest-btn:hover::before {
+            left: 100%;
+        }
+
+        .guest-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.2);
+        }
+
+        .guest-btn i {
+            transition: transform 0.3s ease;
+        }
+
+        .guest-btn:hover i {
+            transform: scale(1.2) rotate(15deg);
+        }
+
+        .admin-info {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid var(--admin-primary);
+            padding: 7px 10px;
+            border-radius: 6px;
+            margin-top: 19px;
+            margin-bottom: 0;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .admin-info strong {
+            color: var(--text);
+            display: block;
+            margin-bottom: 2px;
+            font-size: 10px;
+        }
+
+        .admin-info code {
+            background: rgba(245, 158, 11, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #fbbf24;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Success Modal */
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .success-content {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            animation: bounceIn 0.6s ease;
+        }
+
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+        }
+
+        .checkmark {
+            width: 100%;
+            height: 100%;
+        }
+
+        .checkmark-circle {
+            stroke: var(--success);
+            stroke-width: 2;
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+
+        .checkmark-check {
+            stroke: var(--success);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.6s forwards;
+        }
+
+        @keyframes stroke {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #successMessage {
+            font-size: 22px;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        #successSubtext {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Responsive - Keep single screen */
+        @media (max-width: 768px) {
+            .container {
+                max-width: 360px;
+                padding: 8px;
+            }
+            
+            .login-card {
+                padding: 15px;
+            }
+
+            .brand-header {
+                margin-bottom: 12px;
+            }
+
+            .logo-circle {
+                width: 45px;
+                height: 45px;
+                margin-bottom: 8px;
+            }
+
+            .logo-circle i {
+                font-size: 22px;
+            }
+
+            .brand-title {
+                font-size: 20px;
+            }
+
+            .brand-subtitle {
+                font-size: 10px;
+            }
+
+            .tab-btn span {
+                font-size: 12px;
+            }
+
+            .form-group {
+                margin-bottom: 8px;
+            }
+
+            .tab-content-wrapper {
+                min-height: 230px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tab-btn span {
+                display: none;
+            }
+
+            .tab-btn i {
+                font-size: 16px;
+            }
+
+            .container {
+                max-width: 340px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Brand Header -->
+        <div class="brand-header">
+            <div class="logo-circle">
+                <i class="fas fa-tshirt"></i>
+            </div>
+            <h1 class="brand-title">HoodieStore</h1>
+            <p class="brand-subtitle">Premium Hoodies Collection</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="login-card">
+            <!-- Tab Navigation -->
+            <div class="tab-navigation">
+                <button class="tab-btn active" data-tab="customer" onclick="switchTab('customer')">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>Customer</span>
+                </button>
+                <button class="tab-btn" data-tab="admin" onclick="switchTab('admin')">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Admin</span>
+                </button>
+                <div class="tab-indicator" id="tabIndicator"></div>
+            </div>
+
+            <!-- Tab Content Container -->
+            <div class="tab-content-wrapper">
+                <!-- Customer Login Tab -->
+                <div class="tab-content active" id="customerTab">
+                    <form id="customerLoginForm" class="login-form">
+                        <div class="form-group">
+                            <div class="input-wrapper">
+                                <i class="fas fa-envelope input-icon"></i>
+                                <input type="email" id="customerEmail" class="form-input" placeholder="Email Address" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-wrapper">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password" id="customerPassword" class="form-input" placeholder="Password" required>
+                                <button type="button" class="toggle-password" onclick="togglePassword('customerPassword', this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="remember-me">
+                                <input type="checkbox" id="rememberCustomer">
+                                <span>Remember me</span>
+                            </label>
+                            <a href="#" class="forgot-link">Forgot Password?</a>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <span>Sign In</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+
+                        <div class="or-divider">OR</div>
+
+                        <button type="button" class="guest-btn" onclick="continueAsGuest()">
+                            <i class="fas fa-user"></i>
+                            Continue as Guest
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Admin Login Tab -->
+                <div class="tab-content" id="adminTab">
+                    <form id="adminLoginForm" class="login-form">
+                        <div class="form-group">
+                            <div class="input-wrapper">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text" id="adminUsername" class="form-input" placeholder="Username" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-wrapper">
+                                <i class="fas fa-key input-icon"></i>
+                                <input type="password" id="adminPassword" class="form-input" placeholder="Password" required>
+                                <button type="button" class="toggle-password" onclick="togglePassword('adminPassword', this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="remember-me">
+                                <input type="checkbox" id="rememberAdmin">
+                                <span>Keep me signed in</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="submit-btn admin-btn">
+                            <span>Access Dashboard</span>
+                            <i class="fas fa-sign-in-alt"></i>
+                        </button>
+
+                        <div class="admin-info">
+                            <strong><i class="fas fa-info-circle"></i> Demo Credentials:</strong>
+                            Username: <code>admin</code> | Password: <code>admin123</code>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Animation Modal -->
+    <div id="successModal" class="success-modal">
+        <div class="success-content">
+            <div class="success-checkmark">
+                <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                    <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                    <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                </svg>
+            </div>
+            <h3 id="successMessage">Login Successful!</h3>
+            <p id="successSubtext">Redirecting...</p>
+        </div>
+    </div>
+
+    <script>
+        // Store current tab to determine slide direction
+        let currentTab = 'customer';
+        let isAnimating = false;
+
+        // Tab Switching with Smooth Slide Animation
+        function switchTab(tab) {
+            // Prevent switching to same tab or during animation
+            if (currentTab === tab || isAnimating) return;
+            
+            isAnimating = true;
+
+            const customerTab = document.getElementById('customerTab');
+            const adminTab = document.getElementById('adminTab');
+            const indicator = document.getElementById('tabIndicator');
+            const tabs = document.querySelectorAll('.tab-btn');
+
+            // Determine slide direction
+            const isMovingRight = (currentTab === 'customer' && tab === 'admin');
+
+            // Get current and next tab elements
+            const currentTabEl = currentTab === 'customer' ? customerTab : adminTab;
+            const nextTabEl = tab === 'customer' ? customerTab : adminTab;
+
+            // Update tab buttons
+            tabs.forEach(btn => {
+                if (btn.dataset.tab === tab) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Update indicator with smooth transition
+            if (tab === 'admin') {
+                indicator.classList.add('admin');
+            } else {
+                indicator.classList.remove('admin');
+            }
+
+            // Make current tab visible for slide-out animation
+            currentTabEl.style.display = 'block';
+            currentTabEl.style.position = 'relative';
+            
+            // Trigger slide-out animation
+            setTimeout(() => {
+                if (isMovingRight) {
+                    currentTabEl.style.animation = 'slideOutLeft 0.4s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards';
+                } else {
+                    currentTabEl.style.animation = 'slideOutRight 0.4s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards';
+                }
+            }, 10);
+
+            // After slide-out animation completes
+            setTimeout(() => {
+                // Hide current tab
+                currentTabEl.style.display = 'none';
+                currentTabEl.style.animation = '';
+                currentTabEl.classList.remove('active');
+                
+                // Prepare next tab for slide-in
+                nextTabEl.style.display = 'block';
+                nextTabEl.style.position = 'relative';
+                nextTabEl.classList.add('active');
+                
+                // Trigger slide-in animation
+                setTimeout(() => {
+                    if (isMovingRight) {
+                        nextTabEl.style.animation = 'slideInRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards';
+                    } else {
+                        nextTabEl.style.animation = 'slideInLeft 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards';
+                    }
+                }, 10);
+
+                // Clean up after animation
+                setTimeout(() => {
+                    nextTabEl.style.animation = '';
+                    isAnimating = false;
+                }, 500);
+            }, 400);
+
+            // Update current tab
+            currentTab = tab;
+
+            // Save last tab
+            localStorage.setItem('lastTab', tab);
+        }
+
+        // Toggle Password Visibility
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Show Success Animation
+        function showSuccessAnimation(message, subtext, redirectUrl) {
+            const modal = document.getElementById('successModal');
+            const messageEl = document.getElementById('successMessage');
+            const subtextEl = document.getElementById('successSubtext');
+
+            messageEl.textContent = message;
+            subtextEl.textContent = subtext;
+            modal.classList.add('show');
+
+            setTimeout(() => {
+                window.location.href = redirectUrl;
+            }, 2000);
+        }
+
+        // Continue as Guest
+        function continueAsGuest() {
+            sessionStorage.setItem('guestMode', 'true');
+            showSuccessAnimation('Welcome Guest!', 'Redirecting to store...', 'Home.html');
+        }
+
+        // Load Remembered Credentials
+        window.addEventListener('DOMContentLoaded', () => {
+            // Set initial display states
+            document.getElementById('customerTab').style.display = 'block';
+            document.getElementById('adminTab').style.display = 'none';
+            
+            // Load last tab
+            const lastTab = localStorage.getItem('lastTab') || 'customer';
+            if (lastTab === 'admin') {
+                // Set current tab before switching
+                currentTab = 'customer';
+                switchTab('admin');
+            } else {
+                currentTab = 'customer';
+            }
+
+            // Load remembered customer email
+            const rememberedEmail = localStorage.getItem('rememberedCustomerEmail');
+            if (rememberedEmail) {
+                document.getElementById('customerEmail').value = rememberedEmail;
+                document.getElementById('rememberCustomer').checked = true;
+            }
+
+            // Load remembered admin username
+            const rememberedUsername = localStorage.getItem('rememberedAdminUsername');
+            if (rememberedUsername) {
+                document.getElementById('adminUsername').value = rememberedUsername;
+                document.getElementById('rememberAdmin').checked = true;
+            }
+        });
+
+        // Customer Login
+        document.getElementById('customerLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('customerEmail').value;
+            const password = document.getElementById('customerPassword').value;
+            const remember = document.getElementById('rememberCustomer').checked;
+            const submitBtn = e.target.querySelector('.submit-btn');
+            const submitIcon = submitBtn.querySelector('i');
+
+            // Add loading state
+            submitBtn.classList.add('loading');
+            submitIcon.className = 'fas fa-spinner';
+
+            // Simulate loading delay for smooth animation
+            setTimeout(() => {
+                // Demo validation
+                if (email === 'customer@hoodiestore.com' && password === 'customer123') {
+                    // Save email if remember me is checked
+                    if (remember) {
+                        localStorage.setItem('rememberedCustomerEmail', email);
+                    } else {
+                        localStorage.removeItem('rememberedCustomerEmail');
+                    }
+                    
+                    // Set session
+                    sessionStorage.setItem('customerLoggedIn', 'true');
+                    
+                    // Show success animation and redirect
+                    showSuccessAnimation('Login Successful!', 'Welcome back!', 'Home.html');
+                } else {
+                    // Remove loading state
+                    submitBtn.classList.remove('loading');
+                    submitIcon.className = 'fas fa-arrow-right';
+                    
+                    alert('Invalid credentials!\n\nDemo Login:\nEmail: customer@hoodiestore.com\nPassword: customer123');
+                }
+            }, 800);
+        });
+
+        // Admin Login
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            const remember = document.getElementById('rememberAdmin').checked;
+            const submitBtn = e.target.querySelector('.submit-btn');
+            const submitIcon = submitBtn.querySelector('i');
+
+            // Add loading state
+            submitBtn.classList.add('loading');
+            submitIcon.className = 'fas fa-spinner';
+
+            // Simulate loading delay for smooth animation
+            setTimeout(() => {
+                // Demo validation
+                if (username === 'admin' && password === 'admin123') {
+                    // Save username if remember me is checked
+                    if (remember) {
+                        localStorage.setItem('rememberedAdminUsername', username);
+                    } else {
+                        localStorage.removeItem('rememberedAdminUsername');
+                    }
+                    
+                    // Set admin session
+                    localStorage.setItem('hoodie_admin_logged', 'true');
+                    
+                    // Show success animation and redirect
+                    showSuccessAnimation('Admin Access Granted!', 'Loading dashboard...', 'admin.html');
+                } else {
+                    // Remove loading state
+                    submitBtn.classList.remove('loading');
+                    submitIcon.className = 'fas fa-sign-in-alt';
+                    
+                    alert('Invalid credentials!\n\nDemo Login:\nUsername: admin\nPassword: admin123');
+                }
+            }, 800);
+        });
+    </script>
+</body>
+</html>
